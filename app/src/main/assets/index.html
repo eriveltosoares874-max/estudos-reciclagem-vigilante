@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Estudos Vigilante</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;font-family:system-ui,Roboto,Arial,sans-serif;background:#071c2c;color:#f4f8fb}
+  header{background:linear-gradient(135deg,#0b3d5c,#0e6e8c);padding:22px 18px 16px}
+  header h1{margin:0;font-size:26px}
+  header p{margin:6px 0 0;color:#cfe8f3;font-size:15px}
+  main{padding:16px;max-width:640px;margin:0 auto}
+  .card{background:#0d2a40;border:1px solid #1b4a68;border-radius:18px;padding:18px;margin-bottom:14px}
+  .big{font-size:19px;line-height:1.45}
+  button{display:block;width:100%;border:0;border-radius:14px;padding:17px;font-size:18px;font-weight:700;margin:10px 0;background:#f5b301;color:#231a00}
+  button.alt{background:#16486b;color:#fff}
+  button.opt{background:#123a57;color:#fff;text-align:left;font-weight:600;border:2px solid #20597f}
+  button.opt.certo{background:#14532d;border-color:#22c55e}
+  button.opt.errado{background:#5f1d1d;border-color:#ef4444}
+  button:disabled{opacity:.92}
+  .tema{color:#7dd3fc;font-weight:700;font-size:14px;text-transform:uppercase;letter-spacing:.04em}
+  .barra{height:12px;background:#123a57;border-radius:99px;overflow:hidden;margin:10px 0}
+  .barra div{height:100%;background:#f5b301;width:0%}
+  .muted{color:#b9d4e4;font-size:15px;line-height:1.5}
+  .ok{color:#4ade80;font-weight:800}.bad{color:#f87171;font-weight:800}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .grid button{margin:0;font-size:16px;padding:15px 8px}
+  select{width:100%;padding:15px;font-size:17px;border-radius:12px;border:2px solid #20597f;background:#123a57;color:#fff}
+</style>
+</head>
+<body>
+<header>
+  <h1>🛡️ Estudos Vigilante</h1>
+  <p>Reciclagem / atualização 2026 — treine todo dia</p>
+</header>
+<main id="app"></main>
+<script>
+const Q=[
+// tema, pergunta, opções, índice da certa, comentário
+["Legislação e CNV","A Lei nº 14.967/2024 é conhecida como:",["Estatuto da Segurança Privada","Código de Trânsito","Estatuto do Desarmamento","Lei de Execução Penal"],0,"É o Estatuto da Segurança Privada, que atualizou as regras do setor."],
+["Legislação e CNV","Com a lei nova, o antigo curso de reciclagem passou a se chamar:",["Extensão","Atualização","Formação básica","Aperfeiçoamento de tiro"],1,"Reciclagem virou atualização; extensão virou aperfeiçoamento."],
+["Legislação e CNV","A Carteira Nacional de Vigilante (CNV) tem validade de:",["1 ano","2 anos","5 anos","10 anos"],1,"A CNV vale por 2 anos e deve estar sempre válida no serviço."],
+["Legislação e CNV","Para ser vigilante, a escolaridade mínima exigida é:",["Ensino fundamental incompleto","Ensino fundamental completo","Ensino médio completo","Curso superior"],1,"A lei nova passou a exigir ensino fundamental completo."],
+["Legislação e CNV","Quem fiscaliza e controla a segurança privada no Brasil é:",["A prefeitura","A Polícia Federal","O Corpo de Bombeiros","A Guarda Municipal"],1,"A Polícia Federal autoriza, fiscaliza e controla as empresas e os vigilantes."],
+["Legislação e CNV","Vigilante pode trabalhar sem CNV válida se a empresa autorizar.",["Certo","Errado"],1,"Errado. Sem CNV válida, o vigilante não pode exercer a função."],
+["Legislação e CNV","A nova lei criou disciplina sobre:",["Armas de menor potencial ofensivo","Pilotagem de drones","Informática avançada","Primeiros socorros em animais"],0,"Armas de menor potencial ofensivo entraram no conteúdo do curso."],
+["Legislação e CNV","O vigilante deve portar a CNV durante o serviço.",["Certo","Errado"],0,"Certo. A carteira é o documento que comprova a habilitação."],
+["Legislação e CNV","Empresa de segurança privada pode funcionar sem autorização da Polícia Federal se tiver alvará da prefeitura.",["Certo","Errado"],1,"Errado. A autorização é da Polícia Federal."],
+["Legislação e CNV","O curso de atualização deve ser feito periodicamente para manter a habilitação.",["Certo","Errado"],0,"Certo. É o que mantém o vigilante apto e a CNV renovável."],
+["Vigilância patrimonial","Ao assumir o posto, a primeira providência do vigilante é:",["Tomar café","Conferir o posto, os materiais e o livro de ocorrências","Ligar para casa","Fazer ronda longa"],1,"Conferir tudo e registrar evita problema na troca de turno."],
+["Vigilância patrimonial","Ronda bem feita é aquela em que o vigilante:",["Passa sempre no mesmo horário","Varia os horários e observa os pontos críticos","Corre para terminar logo","Fica só na portaria"],1,"Variar horários evita que alguém preveja a ronda."],
+["Vigilância patrimonial","Toda ocorrência importante no posto deve ser:",["Guardada de memória","Registrada no livro/relatório de ocorrências","Contada só ao colega","Ignorada se for pequena"],1,"Registro escrito protege o vigilante e a empresa."],
+["Vigilância patrimonial","Controle de acesso serve para:",["Atrapalhar visitantes","Identificar e autorizar quem entra e sai","Fechar o local","Substituir a ronda"],1,"Identificar, registrar e autorizar é a base do controle de acesso."],
+["Vigilância patrimonial","O vigilante pode abandonar o posto para resolver assunto pessoal sem avisar.",["Certo","Errado"],1,"Errado. Posto não se abandona; qualquer saída precisa de cobertura e aviso."],
+["Vigilância patrimonial","Câmeras de CFTV substituem totalmente o vigilante.",["Certo","Errado"],1,"Errado. Câmera ajuda, mas quem decide e age é o vigilante."],
+["Vigilância patrimonial","Pessoa sem identificação querendo entrar em área restrita deve ser:",["Deixada entrar","Abordada com educação e orientada a se identificar","Ignorada","Expulsa com agressão"],1,"Abordagem educada e firme, sem agressão."],
+["Vigilância patrimonial","Chave de área restrita deve ficar:",["Com qualquer funcionário","Controlada, com registro de quem pegou e devolveu","Na porta","Escondida no posto"],1,"Controle de chaves com registro evita acesso indevido."],
+["Vigilância patrimonial","Ao notar porta arrombada, o vigilante deve primeiro:",["Entrar correndo sozinho","Observar, não tocar em nada e comunicar a central/polícia","Arrumar a porta","Ir embora"],1,"Preservar o local e comunicar é o correto."],
+["Vigilância patrimonial","Uniforme e identificação visível fazem parte da postura profissional.",["Certo","Errado"],0,"Certo. Identificação visível transmite autoridade e confiança."],
+["Uso seletivo da força","Uso seletivo da força significa:",["Usar força sempre","Usar só a força necessária, de forma proporcional","Nunca reagir","Usar a arma primeiro"],1,"Força proporcional ao risco, só quando necessária."],
+["Uso seletivo da força","Antes da força física, o vigilante deve tentar:",["Gritar","Diálogo e negociação","Correr atrás","Sacar a arma"],1,"Conversa e negociação vêm antes da força."],
+["Uso seletivo da força","A arma de fogo é recurso de:",["Primeiro uso","Último recurso, para proteger a vida","Intimidação","Advertência"],1,"Arma só em último caso, diante de risco à vida."],
+["Uso seletivo da força","Tiro de advertência para o alto é procedimento recomendado.",["Certo","Errado"],1,"Errado. Tiro de advertência é perigoso e não é recomendado."],
+["Uso seletivo da força","Em crise com refém, o vigilante deve:",["Invadir sozinho","Isolar a área, não confrontar e chamar a polícia","Negociar prometendo tudo","Desligar as câmeras"],1,"Isolar, preservar vidas e aguardar a polícia especializada."],
+["Uso seletivo da força","Legítima defesa exige agressão injusta, atual ou iminente.",["Certo","Errado"],0,"Certo. Sem agressão injusta atual ou iminente, não há legítima defesa."],
+["Uso seletivo da força","Depois de usar a força, o vigilante deve:",["Esconder o fato","Registrar e comunicar imediatamente","Ir para casa","Apagar as imagens"],1,"Comunicar e registrar protege o vigilante."],
+["Uso seletivo da força","Arma de menor potencial ofensivo deve ser usada:",["Sem critério","De forma proporcional, seguindo o treinamento","Como castigo","Para assustar"],1,"Também exige proporcionalidade e treinamento."],
+["Uso seletivo da força","Proteger o patrimônio justifica tirar uma vida.",["Certo","Errado"],1,"Errado. Vida vem antes do patrimônio, sempre."],
+["Uso seletivo da força","Manter distância e buscar cobertura em situação de risco é:",["Covardia","Procedimento correto de segurança","Falta grave","Proibido"],1,"Distância e cobertura protegem o vigilante e terceiros."],
+["Direitos humanos","Direitos humanos valem para:",["Só para pessoas de bem","Todas as pessoas","Só para autoridades","Só para brasileiros"],1,"Valem para todos, sem exceção."],
+["Direitos humanos","Tortura é permitida para obter informação em caso grave.",["Certo","Errado"],1,"Errado. Tortura é proibida sempre, sem exceção."],
+["Direitos humanos","O vigilante deve tratar todos com:",["Desprezo","Respeito e igualdade, sem discriminação","Medo","Indiferença"],1,"Respeito e igualdade são dever do vigilante."],
+["Direitos humanos","Pessoa detida em flagrante deve ser:",["Agredida","Entregue à polícia, com integridade preservada","Liberada por dinheiro","Amarrada em público"],1,"Detenção em flagrante e entrega imediata à polícia."],
+["Direitos humanos","Discriminação por raça, religião ou condição social no atendimento é:",["Permitida","Proibida","Obrigatória","Questão de opinião"],1,"Discriminar é proibido e pode ser crime."],
+["Direitos humanos","A dignidade da pessoa humana é fundamento da Constituição.",["Certo","Errado"],0,"Certo. Está no artigo 1º da Constituição Federal."],
+["Direitos humanos","Revistar pessoa de forma humilhante é aceitável se houver suspeita.",["Certo","Errado"],1,"Errado. Abordagem deve preservar a dignidade."],
+["Direitos humanos","Idosos, crianças e pessoas com deficiência merecem atenção especial no atendimento.",["Certo","Errado"],0,"Certo. Prioridade e cuidado redobrado."],
+["Direitos humanos","O vigilante pode divulgar imagens de câmeras nas redes sociais.",["Certo","Errado"],1,"Errado. Imagens são sigilosas e protegem a privacidade."],
+["Direitos humanos","Direito à vida é o mais básico dos direitos humanos.",["Certo","Errado"],0,"Certo. Sem vida, nenhum outro direito existe."],
+["Incêndio","O triângulo do fogo é formado por:",["Água, areia e vento","Combustível, comburente (oxigênio) e calor","Fumaça, chama e cinza","Gás, óleo e papel"],1,"Tirar um dos três lados apaga o fogo."],
+["Incêndio","Extintor de água é indicado para fogo em:",["Equipamento elétrico energizado","Madeira, papel e tecido (classe A)","Óleo de cozinha","Metal"],1,"Água em eletricidade é perigoso; classe A é material sólido comum."],
+["Incêndio","Fogo em equipamento elétrico (classe C) se combate com extintor de:",["Água","CO2 ou pó químico","Espuma com água","Areia molhada"],1,"CO2 e pó não conduzem eletricidade."],
+["Incêndio","Ao descobrir um incêndio, a primeira atitude é:",["Filmar","Dar o alarme e chamar o Corpo de Bombeiros (193)","Abrir todas as portas","Usar o elevador"],1,"Alarme e 193 primeiro; combater só se for seguro."],
+["Incêndio","Em incêndio, deve-se usar o elevador para sair mais rápido.",["Certo","Errado"],1,"Errado. Elevador nunca; use as escadas."],
+["Incêndio","Fumaça é mais perigosa que as chamas porque:",["Suja a roupa","Intoxica e tira a visibilidade","Faz barulho","Esquenta o ambiente"],1,"A maioria das vítimas é da fumaça, não do fogo."],
+["Incêndio","Para usar o extintor, a sequência correta começa por:",["Apertar o gatilho","Retirar o pino de segurança","Virar de cabeça para baixo","Sacudir com força"],1,"Pino, mirar na base do fogo, apertar e varrer."],
+["Incêndio","Saída de emergência deve ficar:",["Trancada com cadeado","Livre e sinalizada","Cheia de caixas","Escondida"],1,"Rota de fuga livre salva vidas."],
+["Incêndio","Se a roupa pegar fogo, a pessoa deve:",["Correr","Parar, deitar e rolar","Pular na água suja","Tirar a roupa correndo"],1,"Parar, deitar e rolar apaga as chamas."],
+["Incêndio","Extintor vencido ou sem pressão deve ser:",["Usado mesmo assim","Comunicado para troca/recarga","Escondido","Jogado fora no lixo comum"],1,"Comunicar para manutenção é dever de quem confere o posto."],
+["Primeiros socorros","Pessoa desmaiada e sem respirar: a conduta é:",["Dar água","Chamar o SAMU (192) e iniciar compressões no peito","Sacudir com força","Sentar a pessoa"],1,"192 e compressões contínuas no centro do peito."],
+["Primeiros socorros","Hemorragia externa se controla primeiro com:",["Torniquete sempre","Compressão direta sobre o ferimento com pano limpo","Água gelada","Álcool"],1,"Compressão direta é a primeira medida."],
+["Primeiros socorros","Em queimadura, deve-se:",["Passar manteiga","Resfriar com água corrente limpa","Estourar as bolhas","Passar pasta de dente"],1,"Água corrente resfria; nada de receitas caseiras."],
+["Primeiros socorros","Vítima de acidente com suspeita de fratura na coluna deve ser:",["Movida rapidamente","Mantida imóvel até o socorro chegar","Sentada","Colocada em pé"],1,"Não mover evita agravar lesão na coluna."],
+["Primeiros socorros","O número do SAMU é 192 e o dos Bombeiros é 193.",["Certo","Errado"],0,"Certo. 192 SAMU, 193 Bombeiros, 190 Polícia Militar."],
+["Primeiros socorros","Engasgo em adulto consciente: a manobra indicada é:",["Bater nas costas de qualquer jeito","Compressões abdominais (manobra de Heimlich)","Dar água","Deitar a pessoa"],1,"Heimlich ajuda a expulsar o objeto."],
+["Primeiros socorros","Antes de socorrer, o vigilante deve verificar se o local é seguro.",["Certo","Errado"],0,"Certo. Socorrista ferido não ajuda ninguém."],
+["Primeiros socorros","Em convulsão, deve-se:",["Segurar a língua da vítima","Proteger a cabeça e aguardar passar, sem colocar nada na boca","Dar água","Amarrar a pessoa"],1,"Proteger de batidas e não colocar objetos na boca."],
+["Primeiros socorros","Fratura exposta deve ser:",["Colocada no lugar","Imobilizada como está, cobrindo o ferimento","Lavada com álcool","Ignorada"],1,"Não recolocar o osso; imobilizar e chamar socorro."],
+["Primeiros socorros","Informar local exato e estado da vítima ao ligar para o socorro ajuda a equipe a chegar preparada.",["Certo","Errado"],0,"Certo. Informação clara acelera o atendimento."],
+["Radiocomunicação","No código Q, QAP significa:",["Entendido","Na escuta / aguardando","Câmbio final","Socorro"],1,"QAP: estou na escuta."],
+["Radiocomunicação","QSL significa:",["Repita","Entendido / confirmado","Desligando","Emergência"],1,"QSL confirma o recebimento da mensagem."],
+["Radiocomunicação","Ao falar no rádio, o correto é:",["Falar rápido e baixo","Falar claro, curto e objetivo","Contar histórias","Gritar"],1,"Mensagem curta e clara evita erro."],
+["Radiocomunicação","Antes de transmitir, o vigilante deve:",["Apertar e falar junto","Ouvir se o canal está livre e se identificar","Assobiar","Desligar o rádio"],1,"Canal livre e identificação primeiro."],
+["Radiocomunicação","Assuntos pessoais devem ser tratados no rádio do serviço.",["Certo","Errado"],1,"Errado. Rádio é só para serviço."],
+["Radiocomunicação","QTH significa:",["Localização / endereço","Horário","Nome do vigilante","Viatura"],0,"QTH é o local onde a pessoa está."],
+["Radiocomunicação","Bateria fraca do rádio deve ser:",["Ignorada","Comunicada e trocada/recarregada","Molhada","Retirada no posto"],1,"Rádio sem bateria deixa o posto sem comunicação."],
+["Radiocomunicação","Em emergência pelo rádio, deve-se informar:",["Só o nome","Local, o que aconteceu e se há feridos","A opinião sobre o fato","Nada, esperar"],1,"Local, fato e feridos: o essencial primeiro."],
+["Radiocomunicação","Falar 'câmbio' indica que terminou de falar e aguarda resposta.",["Certo","Errado"],0,"Certo. Organiza a conversa no canal."],
+["Radiocomunicação","Código Q serve para:",["Esconder informação do chefe","Padronizar e agilizar a comunicação","Brincar no canal","Substituir o relatório"],1,"Padroniza e deixa a mensagem rápida e clara."]
+];
+const temas=[...new Set(Q.map(q=>q[0]))];
+const app=document.getElementById('app');
+let prog=JSON.parse(localStorage.getItem('vigilante-progresso')||'{"resp":0,"acertos":0,"porTema":{}}');
+function salvar(){localStorage.setItem('vigilante-progresso',JSON.stringify(prog));}
+function embaralhar(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+function inicio(){
+  const pct=prog.resp?Math.round(100*prog.acertos/prog.resp):0;
+  app.innerHTML=`<div class="card"><div class="big"><b>Seu progresso</b></div>
+  <div class="barra"><div style="width:${pct}%"></div></div>
+  <p class="muted">${prog.acertos} acertos em ${prog.resp} respostas (${pct}%). São ${Q.length} questões de treino com gabarito comentado.</p>
+  <button onclick="treino('todos',10)">▶ Treino rápido — 10 questões</button>
+  <button class="alt" onclick="treino('todos',40)">📝 Simulado — 40 questões</button></div>
+  <div class="card"><div class="big"><b>Treinar por tema</b></div><div class="grid" style="margin-top:12px">
+  ${temas.map(t=>`<button class="alt" onclick="treino('${t}',10)">${t}</button>`).join('')}
+  </div></div>
+  <div class="card"><p class="muted">Questões de treino baseadas no conteúdo da atualização de vigilante 2026 e na Lei nº 14.967/2024. Não é prova oficial.</p>
+  <button class="alt" onclick="if(confirm('Zerar seu progresso?')){prog={resp:0,acertos:0,porTema:{}};salvar();inicio();}">Zerar progresso</button></div>`;
+}
+let fila=[],idx=0,acertosRodada=0;
+function treino(tema,n){
+  let pool=tema==='todos'?Q:Q.filter(q=>q[0]===tema);
+  fila=embaralhar(pool).slice(0,Math.min(n,pool.length));
+  idx=0;acertosRodada=0;mostrar();
+}
+function mostrar(){
+  if(idx>=fila.length){
+    app.innerHTML=`<div class="card"><div class="big"><b>Fim da rodada!</b></div>
+    <p class="muted">Você acertou ${acertosRodada} de ${fila.length} questões.</p>
+    <button onclick="inicio()">Voltar ao início</button></div>`;return;
+  }
+  const q=fila[idx];
+  const opcoes=embaralhar(q[2].map((t,i)=>({t,certa:i===q[3]})));
+  app.innerHTML=`<div class="card"><div class="tema">${q[0]} — questão ${idx+1} de ${fila.length}</div>
+  <p class="big">${q[1]}</p>
+  ${opcoes.map((o,i)=>`<button class="opt" id="op${i}" onclick="responder(${i},${o.certa})">${o.t}</button>`).join('')}
+  <div id="retorno"></div></div>`;
+  window._opcoes=opcoes;window._q=q;
+}
+function responder(i,certa){
+  const q=window._q;
+  document.querySelectorAll('.opt').forEach((b,j)=>{
+    b.disabled=true;
+    if(window._opcoes[j].certa)b.classList.add('certo');
+    else if(j===i)b.classList.add('errado');
+  });
+  prog.resp++;if(certa){prog.acertos++;acertosRodada++;}
+  prog.porTema[q[0]]=prog.porTema[q[0]]||{r:0,a:0};
+  prog.porTema[q[0]].r++;if(certa)prog.porTema[q[0]].a++;
+  salvar();
+  document.getElementById('retorno').innerHTML=
+   `<p class="${certa?'ok':'bad'}">${certa?'✅ Acertou!':'❌ Não foi dessa vez.'}</p>
+    <p class="muted">${q[4]}</p>
+    <button onclick="idx++;mostrar()">${idx+1>=fila.length?'Ver resultado':'Próxima questão →'}</button>`;
+}
+inicio();
+</script>
+</body>
+</html>
