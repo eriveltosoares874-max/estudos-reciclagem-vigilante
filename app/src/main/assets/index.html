@@ -26,15 +26,25 @@
   .ok{color:#4ade80;font-weight:800}.bad{color:#f87171;font-weight:800}
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
   .grid button{margin:0;font-size:16px;padding:15px 8px}
+  #modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;z-index:9999;padding:20px}
+  #modal.aberto{display:flex}
+  #modal .caixa{background:#0d2a40;border:2px solid #f5b301;border-radius:20px;padding:24px;max-width:420px;width:100%;text-align:center}
+  #aviso{display:none;background:#14532d;color:#fff;font-weight:800;font-size:18px;border-radius:14px;padding:16px;margin-bottom:14px;text-align:center}
   select{width:100%;padding:15px;font-size:17px;border-radius:12px;border:2px solid #20597f;background:#123a57;color:#fff}
 </style>
 </head>
 <body>
 <header>
   <h1>🛡️ Estudos Vigilante</h1>
-  <p>Reciclagem / atualização 2026 — treine todo dia</p>
+  <p>Reciclagem / atualização 2026 — treine todo dia</p><p><b>Versão 1.3</b></p>
 </header>
-<main id="app"></main>
+<main><div id="aviso"></div><div id="app"></div></main>
+<div id="modal" role="dialog" aria-modal="true"><div class="caixa">
+<div class="big"><b>Zerar seu progresso?</b></div>
+<p class="muted">Suas respostas e acertos salvos serão apagados. Isso não tem volta.</p>
+<button id="btn-sim-zerar" type="button">Sim, zerar progresso</button>
+<button id="btn-nao-zerar" type="button" class="alt">Não, manter meu progresso</button>
+</div></div>
 <script>
 const Q=[
 // tema, pergunta, opções, índice da certa, comentário
@@ -187,7 +197,7 @@ const temas=[...new Set(Q.map(q=>q[0]))];
 const app=document.getElementById('app');
 let prog;try{prog=JSON.parse(localStorage.getItem('vigilante-progresso'))||{resp:0,acertos:0,porTema:{}};}catch(e){prog={resp:0,acertos:0,porTema:{}};}
 if(typeof prog.resp!=='number'||typeof prog.acertos!=='number'||!prog.porTema)prog={resp:0,acertos:0,porTema:{}};
-function salvar(){localStorage.setItem('vigilante-progresso',JSON.stringify(prog));}
+function salvar(){try{localStorage.setItem('vigilante-progresso',JSON.stringify(prog));}catch(e){}}
 function embaralhar(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function inicio(){
   window.scrollTo(0,0);
@@ -203,19 +213,30 @@ function inicio(){
   ${temas.map(t=>`<button class="alt" onclick="treino('${t}',10)">${t}</button>`).join('')}
   </div></div>
   <div class="card"><p class="muted">Questões de treino baseadas no conteúdo da atualização de vigilante 2026 e na Lei nº 14.967/2024. Não é prova oficial.</p>
-  <div id="zerar-area"><button class="alt" onclick="confirmarZerar()">Zerar progresso</button></div></div>`;
+  <div id="zerar-area"><button type="button" id="btn-zerar" class="alt">🗑️ Zerar progresso</button></div></div>`;
 }
 function confirmarZerar(){
-  document.getElementById('zerar-area').innerHTML=
-   `<p class="bad"><b>Zerar seu progresso?</b> Suas respostas e acertos salvos serão apagados.</p>
-    <button onclick="zerarProgresso()">Sim, zerar progresso</button>
-    <button class="alt" onclick="inicio()">Não, manter meu progresso</button>`;
+  var m=document.getElementById('modal');
+  m.classList.add('aberto');
 }
+function fecharModal(){document.getElementById('modal').classList.remove('aberto');}
 function zerarProgresso(){
   prog={resp:0,acertos:0,porTema:{}};
+  try{localStorage.removeItem('vigilante-progresso');}catch(e){}
   salvar();
+  fecharModal();
   inicio();
+  var a=document.getElementById('aviso');
+  a.textContent='✅ Progresso zerado! Começando do zero.';
+  a.style.display='block';
+  window.scrollTo(0,0);
 }
+document.addEventListener('click',function(ev){
+  var id=ev.target&&ev.target.id;
+  if(id==='btn-zerar')confirmarZerar();
+  else if(id==='btn-sim-zerar')zerarProgresso();
+  else if(id==='btn-nao-zerar')fecharModal();
+});
 const DISCIPLINAS=["Noções de segurança privada","Legislação e CNV","Relações humanas no trabalho","Sistema nacional de segurança pública","Vigilância patrimonial","Segurança eletrônica","Criminalística e entrevista prévia","Uso seletivo da força","Direitos humanos","Incêndio","Primeiros socorros","Radiocomunicação"];
 let fila=[],idx=0,acertosRodada=0,modoProva=false,porDisc={};
 function simuladoProva(){
@@ -235,6 +256,7 @@ function treino(tema,n){
   idx=0;acertosRodada=0;mostrar();
 }
 function mostrar(){
+  var a=document.getElementById('aviso');if(a)a.style.display='none';
   window.scrollTo(0,0);
   if(idx>=fila.length){
     if(modoProva){
