@@ -185,10 +185,12 @@ const Q=[
 ];
 const temas=[...new Set(Q.map(q=>q[0]))];
 const app=document.getElementById('app');
-let prog=JSON.parse(localStorage.getItem('vigilante-progresso')||'{"resp":0,"acertos":0,"porTema":{}}');
+let prog;try{prog=JSON.parse(localStorage.getItem('vigilante-progresso'))||{resp:0,acertos:0,porTema:{}};}catch(e){prog={resp:0,acertos:0,porTema:{}};}
+if(typeof prog.resp!=='number'||typeof prog.acertos!=='number'||!prog.porTema)prog={resp:0,acertos:0,porTema:{}};
 function salvar(){localStorage.setItem('vigilante-progresso',JSON.stringify(prog));}
 function embaralhar(a){a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
 function inicio(){
+  window.scrollTo(0,0);
   const pct=prog.resp?Math.round(100*prog.acertos/prog.resp):0;
   app.innerHTML=`<div class="card"><div class="big"><b>Seu progresso</b></div>
   <div class="barra"><div style="width:${pct}%"></div></div>
@@ -201,7 +203,18 @@ function inicio(){
   ${temas.map(t=>`<button class="alt" onclick="treino('${t}',10)">${t}</button>`).join('')}
   </div></div>
   <div class="card"><p class="muted">Questões de treino baseadas no conteúdo da atualização de vigilante 2026 e na Lei nº 14.967/2024. Não é prova oficial.</p>
-  <button class="alt" onclick="if(confirm('Zerar seu progresso?')){prog={resp:0,acertos:0,porTema:{}};salvar();inicio();}">Zerar progresso</button></div>`;
+  <div id="zerar-area"><button class="alt" onclick="confirmarZerar()">Zerar progresso</button></div></div>`;
+}
+function confirmarZerar(){
+  document.getElementById('zerar-area').innerHTML=
+   `<p class="bad"><b>Zerar seu progresso?</b> Suas respostas e acertos salvos serão apagados.</p>
+    <button onclick="zerarProgresso()">Sim, zerar progresso</button>
+    <button class="alt" onclick="inicio()">Não, manter meu progresso</button>`;
+}
+function zerarProgresso(){
+  prog={resp:0,acertos:0,porTema:{}};
+  salvar();
+  inicio();
 }
 const DISCIPLINAS=["Noções de segurança privada","Legislação e CNV","Relações humanas no trabalho","Sistema nacional de segurança pública","Vigilância patrimonial","Segurança eletrônica","Criminalística e entrevista prévia","Uso seletivo da força","Direitos humanos","Incêndio","Primeiros socorros","Radiocomunicação"];
 let fila=[],idx=0,acertosRodada=0,modoProva=false,porDisc={};
@@ -222,6 +235,7 @@ function treino(tema,n){
   idx=0;acertosRodada=0;mostrar();
 }
 function mostrar(){
+  window.scrollTo(0,0);
   if(idx>=fila.length){
     if(modoProva){
       const linhas=DISCIPLINAS.map(d=>`<p class="muted">${porDisc[d]>=3?'✅':'❌'} <b>${d}</b>: ${porDisc[d]} de 5 ${porDisc[d]>=3?'':'— precisa de pelo menos 3'}</p>`).join('');
@@ -237,7 +251,7 @@ function mostrar(){
     <button onclick="inicio()">Voltar ao início</button></div>`;return;
   }
   const q=fila[idx];
-  const opcoes=embaralhar(q[2].map((t,i)=>({t,certa:i===q[3]})));
+  const opcoes=q[2].length===2?q[2].map((t,i)=>({t,certa:i===q[3]})):embaralhar(q[2].map((t,i)=>({t,certa:i===q[3]})));
   app.innerHTML=`<div class="card"><div class="tema">${q[0]} — questão ${idx+1} de ${fila.length}</div>
   <p class="big">${q[1]}</p>
   ${opcoes.map((o,i)=>`<button class="opt" id="op${i}" onclick="responder(${i},${o.certa})">${o.t}</button>`).join('')}
